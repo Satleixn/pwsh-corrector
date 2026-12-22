@@ -114,7 +114,7 @@ agy plugin install https://github.com/Satleixn/pwsh-corrector
 | Claude Code | 安装 `pwsh` 后自动使用。如果 PowerShell 工具未启用，设置 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` |
 | Codex CLI | `pwsh` 在 `PATH` 中就会使用。如果选错了版本，把 `C:\Program Files\PowerShell\7` 放到微软商店别名之前。环境变量 `CODEX_POWERSHELL_PATH` 只存在于源码中，官方文档没有说明 |
 | opencode | 在 `opencode.json` 中设置 `"shell": "pwsh"` |
-| Antigravity | CLI 没有设置项。如果 `pwsh` 是 MSIX 版（来自微软商店或 `winget`），它会改用 Windows PowerShell 5.1。请改用 [ZIP 版](https://github.com/PowerShell/PowerShell/releases)，解压后把所在目录放到 `PATH` 最前面。官方文档没有说明桌面端使用哪个 PowerShell |
+| Antigravity | CLI 没有设置项。如果 `pwsh` 是 MSIX 版（来自微软商店或 `winget`），它会改用 Windows PowerShell 5.1。请改用 [ZIP 版](https://github.com/PowerShell/PowerShell/releases)，解压后把所在目录加入 `PATH`，并在 Windows **设置 > 应用执行别名**中关闭 `pwsh`，否则它可能仍然排在前面。官方文档没有说明桌面端使用哪个 PowerShell |
 | pi | 在 `~/.pi/agent/settings.json` 的 `defaultTools` 中加入 `"powershell"` |
 | DeepSeek Harness（`dsh`） | Windows 上默认使用 `pwsh` |
 

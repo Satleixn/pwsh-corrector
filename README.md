@@ -114,7 +114,7 @@ agy plugin install https://github.com/Satleixn/pwsh-corrector
 | Claude Code | Uses `pwsh` when it is installed. If the PowerShell tool is off, set `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` |
 | Codex CLI | Uses `pwsh` when it is on `PATH`. If it picks the wrong one, put `C:\Program Files\PowerShell\7` before the Microsoft Store alias. The variable `CODEX_POWERSHELL_PATH` exists in the source code but is not documented |
 | opencode | Set `"shell": "pwsh"` in `opencode.json` |
-| Antigravity | The CLI has no setting. It uses Windows PowerShell 5.1 when `pwsh` is the MSIX package (from the Microsoft Store or `winget`). Unpack the [ZIP package](https://github.com/PowerShell/PowerShell/releases) instead and put its folder first on `PATH`. The documentation does not say which PowerShell the desktop app uses |
+| Antigravity | The CLI has no setting. It uses Windows PowerShell 5.1 when `pwsh` is the MSIX package (from the Microsoft Store or `winget`). Unpack the [ZIP package](https://github.com/PowerShell/PowerShell/releases) instead, put its folder on `PATH`, and turn off the `pwsh` alias in Windows **Settings > App execution aliases**, which can otherwise still come first. The documentation does not say which PowerShell the desktop app uses |
 | pi | Add `"powershell"` to `defaultTools` in `~/.pi/agent/settings.json` |
 | DeepSeek Harness (`dsh`) | Uses `pwsh` on Windows by default |
 
