@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exit 0",
+            "commandWindows": "pwsh -NoProfile -NonInteractive -File \"${PLUGIN_ROOT}\\pwsh-corrector.ps1\" hook -Agent codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

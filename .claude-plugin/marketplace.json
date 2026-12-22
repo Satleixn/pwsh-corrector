@@ -1,0 +1,12 @@
+{
+  "name": "pwsh-corrector",
+  "description": "Checks PowerShell commands written by AI agents before they run.",
+  "owner": { "name": "Satleixn" },
+  "plugins": [
+    {
+      "name": "pwsh-corrector",
+      "source": "./",
+      "description": "Checks PowerShell commands written by AI agents before they run and tells the agent how to fix them."
+    }
+  ]
+}

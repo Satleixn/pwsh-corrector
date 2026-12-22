@@ -1,0 +1,16 @@
+{
+  "pwsh-corrector": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -NonInteractive -File pwsh-corrector.ps1 hook -Agent agy",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

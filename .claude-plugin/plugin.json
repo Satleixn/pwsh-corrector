@@ -1,0 +1,12 @@
+{
+  "name": "pwsh-corrector",
+  "version": "0.1.0",
+  "description": "Checks PowerShell commands written by AI agents before they run and tells the agent how to fix them.",
+  "author": { "name": "Satleixn" },
+  "homepage": "https://github.com/Satleixn/pwsh-corrector",
+  "repository": "https://github.com/Satleixn/pwsh-corrector",
+  "license": "MIT",
+  "keywords": ["powershell", "pwsh", "hooks", "windows", "lint"],
+  "hooks": "./adapters/claude/hooks.json",
+  "skills": "./adapters/claude/skills"
+}

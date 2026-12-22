@@ -1,0 +1,192 @@
+# pwsh-corrector
+
+[![CI](https://github.com/Satleixn/pwsh-corrector/actions/workflows/ci.yml/badge.svg)](https://github.com/Satleixn/pwsh-corrector/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[English](README.md) | **简体中文**
+
+AI agent 写 PowerShell 时，经常带着 bash 习惯、写错引号，或者用了可能失败的 `cd`。pwsh-corrector 是一个 hook，在每条 PowerShell 命令**执行之前**做检查。命令写错时不会执行，agent 会收到出错位置、替换内容和原因，从而一次改对。
+
+```text
+> git commit -F - @'
+  修复登录页
+  '@; git push
+
+pwsh-corrector: the command was NOT run. Fix every item below and send it again.
+PSC006 error at line 1, column 15: -
+  The here-string after - is passed as an argument, not as stdin. Pipe it in: @'...'@ | git commit -F -
+```
+
+如果没有这个 hook，提交会失败，但 `git push` 会成功，整条命令看上去一切正常。
+
+## 支持的 agent
+
+| Agent | 状态 |
+|---|---|
+| Claude Code | 支持 |
+| Codex CLI | 支持（Windows） |
+| opencode V2 | 支持 |
+| Antigravity CLI（`agy`） | **实验性**：按官方文档编写，尚未实测 |
+| 其他 | [直接调用检查器](#在其他工具中使用) |
+
+## 环境要求
+
+需要 [PowerShell 7.4 或更高版本](https://aka.ms/powershell)，并且 `pwsh` 在 `PATH` 中。不支持 Windows PowerShell 5.1。
+
+- `pwsh` 版本过低时不做任何检查，并在每次执行命令时提醒你和 agent 升级。
+- 没有安装 `pwsh` 时，hook 无法启动：命令会直接执行，也不会有提醒。
+
+## 安装
+
+### Claude Code
+
+```text
+/plugin marketplace add Satleixn/pwsh-corrector
+/plugin install pwsh-corrector@pwsh-corrector
+```
+
+<details>
+<summary>不使用插件系统</summary>
+
+克隆本仓库，然后在 `~/.claude/settings.json` 中加入：
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh",
+            "args": ["-NoProfile", "-NonInteractive", "-File", "C:/path/to/pwsh-corrector/pwsh-corrector.ps1", "hook", "-Agent", "claude"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+### Codex CLI
+
+```powershell
+codex plugin marketplace add Satleixn/pwsh-corrector
+codex plugin add pwsh-corrector@pwsh-corrector
+```
+
+然后在 Codex 中打开 `/hooks`，信任这个 hook。插件每次更新后都需要重新信任。
+
+### opencode V2
+
+```powershell
+opencode plugin add github:Satleixn/pwsh-corrector
+```
+
+### Antigravity CLI（实验性）
+
+```powershell
+agy plugin install https://github.com/Satleixn/pwsh-corrector
+```
+
+## 让 agent 默认使用 pwsh
+
+| Agent | 设置方法 |
+|---|---|
+| Claude Code | 安装 `pwsh` 后自动使用。如果 PowerShell 工具未启用，设置 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` |
+| Codex CLI | `pwsh` 在 `PATH` 中就会使用。如果选错了版本，把 `C:\Program Files\PowerShell\7` 放到微软商店别名之前。环境变量 `CODEX_POWERSHELL_PATH` 只存在于源码中，官方文档没有说明 |
+| opencode | 在 `opencode.json` 中设置 `"shell": "pwsh"` |
+| Antigravity CLI | 没有设置项，安装 `pwsh` 后会优先使用 |
+| pi | 在 `~/.pi/agent/settings.json` 的 `defaultTools` 中加入 `"powershell"` |
+| DeepSeek Harness（`dsh`） | Windows 上默认使用 `pwsh` |
+
+## 开启和关闭
+
+在 Claude Code 中：
+
+| 命令 | 作用 |
+|---|---|
+| `/pwsh-corrector:off` | 停止检查 |
+| `/pwsh-corrector:on` | 恢复检查 |
+| `/pwsh-corrector:status` | 查看当前状态 |
+| `/pwsh-corrector:check <命令>` | 只检查命令，不执行 |
+
+使用其他 agent 时，在本仓库的克隆目录中运行：
+
+```powershell
+pwsh -File pwsh-corrector.ps1 off
+```
+
+开关是一个文件 `~/.pwsh-corrector/disabled`，对所有 agent 生效，并一直保持到下次切换。
+
+如果只想在一条命令中跳过某条规则，在该命令里加注释：`# pwsh-corrector: disable=PSC010`。
+
+## 规则
+
+**error** 会阻止命令执行；**warning** 放行命令，并附一条提示给 agent。
+
+| 规则 | 检查内容 | 级别 |
+|---|---|---|
+| **语法** | | |
+| PSC001 | PowerShell 无法解析的内容；如果是 bash 写法（`if [ ]`、`for … in`、`<<EOF`）会给出提示 | error |
+| **bash 习惯** | | |
+| PSC002 | `export X=1` | error |
+| PSC003 | `X=1 command`、`x=5` | error |
+| PSC004 | 在 Windows 上使用 `/dev/null` | error |
+| PSC005 | 用 `` `command` `` 做命令替换 | error |
+| PSC009 | `rm -rf`、`ls -la` 等 PowerShell 别名不支持的参数 | error |
+| PSC024 | 用 `$PATH`、`$TEMP` 等代替 `$env:PATH` | error |
+| PSC025 | 用行尾的 `\` 续行 | error |
+| PSC026 | `&>`（error）；行尾的 `&`（warning） | error / warning |
+| PSC027 | `unset`、`set -e`、`source`、`test -f`、`\|\| true` | error |
+| **引号和文本截断** | | |
+| PSC006 | `-` 后面直接跟 here-string：内容被当作参数，没有进入 stdin | error |
+| PSC007 | 弯引号让字符串提前结束 | error |
+| PSC013 | 双引号字符串里使用 `\"` | error |
+| PSC014 | `"$5"` 会展开为空 | warning |
+| PSC015 | 传给 `.cmd` 或 `.bat` 的参数里含有双引号 | warning |
+| PSC016 | 续行反引号后面有空格 | error |
+| **目录或文件选错** | | |
+| PSC017 | 删除或 `cd` 的路径里有未赋值的变量，例如 `"$dir\*"` 变成 `\*` | error |
+| PSC018 | 删除含 `[ ]` 的路径却没用 `-LiteralPath`，会匹配到其他文件 | error |
+| PSC019 | 递归删除盘根、用户目录或系统目录 | error |
+| PSC020 | 通过 `cmd /c` 或嵌套 shell 删除 | error |
+| PSC021 | 递归删除 `.`、`*` 或含 `..` 的路径 | error |
+| PSC022 | `cd` 到不存在的目录；或在可能失败的 `cd` 之后删除相对路径 | error |
+| PSC023 | 在 Windows 的文件命令中使用 `/tmp`、`/c/…` 等路径 | error |
+| **Shell** | | |
+| PSC008 | 启动 Windows PowerShell 5.1 | error |
+| PSC010 | `pwsh -Command "…"` 或 `cmd /c "…"` 使用双引号命令 | warning |
+
+## 局限
+
+- 它只纠正写错的命令，**不是**安全工具，不会拦截写法正确的危险命令。
+- 它无法保证程序怎样拆分收到的参数，那一步发生在 PowerShell 启动程序之后。
+- 它不检查 `.ps1` 文件的内容，也不检查发送到其他机器上的命令。
+- 检查器出错或超过 10 秒时，命令会照常执行。
+- 每条 PowerShell 命令会增加约 0.3 秒。
+- Codex 不会告诉 hook 它使用哪个 shell，所以在 Windows 上，Codex 的所有命令都按 PowerShell 检查。
+- Antigravity CLI：不显示 warning。在 `agy -p` 模式下，命令被拦截可能会结束整个运行。它在沙箱中还可能退回 PowerShell 5.1，hook 无法察觉。
+
+## 在其他工具中使用
+
+从 stdin 传入命令。存在 error 时退出码为 1：
+
+```powershell
+'export FOO=1' | pwsh -NoProfile -File pwsh-corrector.ps1 check
+```
+
+## 开发
+
+```powershell
+Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser
+Invoke-Pester ./tests
+```
+
+## 许可证
+
+[MIT](LICENSE)

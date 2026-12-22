@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.6 -MaximumVersion 5.99 -Force -SkipPublisherCheck
+          Import-Module Pester -MinimumVersion 5.6
+          Invoke-Pester ./tests -CI

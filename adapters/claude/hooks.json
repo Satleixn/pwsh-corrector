@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh",
+            "args": ["-NoProfile", "-NonInteractive", "-File", "${CLAUDE_PLUGIN_ROOT}/pwsh-corrector.ps1", "hook", "-Agent", "claude"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
