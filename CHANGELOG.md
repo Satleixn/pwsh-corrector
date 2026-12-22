@@ -2,6 +2,10 @@
 
 This project uses [Semantic Versioning](https://semver.org/).
 
+## 0.1.1 - 2026-12-22
+
+- Fixed: `/pwsh-corrector:on`, `off` and `status` were refused by the permission check of Claude Code.
+
 ## 0.1.0 - 2026-12-22
 
 First release.

@@ -1,5 +1,5 @@
 {
   "name": "pwsh-corrector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Checks PowerShell commands written by AI agents before they run and tells the agent how to fix them."
 }
