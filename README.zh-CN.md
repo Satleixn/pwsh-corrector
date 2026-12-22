@@ -24,7 +24,7 @@ PSC006 error at line 1, column 15: -
 | Agent | 状态 |
 |---|---|
 | Claude Code | 支持 |
-| Codex CLI | 支持（Windows） |
+| Codex（CLI 和 ChatGPT 桌面客户端） | 仅 Windows。hook 命令已测试，尚未在 Codex 中完整实测 |
 | opencode V2 | 支持 |
 | Antigravity CLI（`agy`） | **实验性**：按官方文档编写，尚未实测 |
 | 其他 | [直接调用检查器](#在其他工具中使用) |
@@ -72,14 +72,21 @@ PSC006 error at line 1, column 15: -
 
 </details>
 
-### Codex CLI
+### Codex CLI 和 ChatGPT 桌面客户端
+
+两者使用同一个配置目录（`~/.codex`），安装一次即可：
 
 ```powershell
 codex plugin marketplace add Satleixn/pwsh-corrector
 codex plugin add pwsh-corrector@pwsh-corrector
 ```
 
-然后在 Codex 中打开 `/hooks`，信任这个 hook。插件每次更新后都需要重新信任。
+信任这个 hook 之后它才会运行：
+
+- **Codex CLI**：打开 `/hooks`。
+- **桌面客户端**：重启客户端，然后打开 **Settings > Hooks**。
+
+插件每次更新后都需要重新信任。
 
 ### opencode V2
 
@@ -170,6 +177,7 @@ pwsh -File pwsh-corrector.ps1 off
 - 检查器出错或超过 10 秒时，命令会照常执行。
 - 每条 PowerShell 命令会增加约 0.3 秒。
 - Codex 不会告诉 hook 它使用哪个 shell，所以在 Windows 上，Codex 的所有命令都按 PowerShell 检查。
+- 在 ChatGPT 桌面客户端中，agent 在 WSL 里运行时不检查命令。在云端运行的 ChatGPT 任务不支持插件 hook。
 - Antigravity CLI：不显示 warning。在 `agy -p` 模式下，命令被拦截可能会结束整个运行。它在沙箱中还可能退回 PowerShell 5.1，hook 无法察觉。
 
 ## 在其他工具中使用

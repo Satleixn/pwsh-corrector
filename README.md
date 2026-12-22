@@ -24,7 +24,7 @@ Without the hook, that commit fails, `git push` succeeds, and the whole command 
 | Agent | Status |
 |---|---|
 | Claude Code | Supported |
-| Codex CLI | Supported on Windows |
+| Codex (CLI and ChatGPT desktop app) | Windows only. The hook command is tested; a full run inside Codex is not yet |
 | opencode V2 | Supported |
 | Antigravity CLI (`agy`) | **Experimental**: written from the documentation, not yet tested |
 | Others | Call the [checker directly](#use-it-from-another-tool) |
@@ -72,14 +72,21 @@ Clone this repository and add the hook to `~/.claude/settings.json`:
 
 </details>
 
-### Codex CLI
+### Codex CLI and the ChatGPT desktop app
+
+Both use the same configuration folder (`~/.codex`), so you install once for both:
 
 ```powershell
 codex plugin marketplace add Satleixn/pwsh-corrector
 codex plugin add pwsh-corrector@pwsh-corrector
 ```
 
-Then open `/hooks` in Codex and trust the hook. Codex asks for this again after every update of the plugin.
+The hook does not run until you trust it:
+
+- **Codex CLI**: open `/hooks`.
+- **Desktop app**: restart the app, then open **Settings > Hooks**.
+
+Codex asks for this again after every update of the plugin.
 
 ### opencode V2
 
@@ -170,6 +177,7 @@ An **error** stops the command. A **warning** lets it run and adds a note for th
 - If the checker fails or takes longer than 10 seconds, the command runs.
 - It adds about 0.3 seconds to each PowerShell command.
 - Codex does not tell hooks which shell it uses, so on Windows every Codex command is checked as PowerShell.
+- In the ChatGPT desktop app, commands are not checked when the agent runs in WSL. ChatGPT tasks that run in the cloud do not support plugin hooks.
 - Antigravity CLI: warnings are not shown. In print mode (`agy -p`) a blocked command may end the whole run. It can also fall back to PowerShell 5.1 in its sandbox, which the hook cannot see.
 
 ## Use it from another tool
