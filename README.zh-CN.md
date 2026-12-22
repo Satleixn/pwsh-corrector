@@ -26,7 +26,7 @@ PSC006 error at line 1, column 15: -
 | Claude Code | 支持 |
 | Codex（CLI 和 ChatGPT 桌面客户端） | 仅 Windows。hook 命令已测试，尚未在 Codex 中完整实测 |
 | opencode V2 | 支持 |
-| Antigravity CLI（`agy`） | **实验性**：按官方文档编写，尚未实测 |
+| Antigravity（CLI `agy` 和桌面端） | **实验性**：按官方文档编写，尚未实测 |
 | 其他 | [直接调用检查器](#在其他工具中使用) |
 
 ## 环境要求
@@ -94,11 +94,17 @@ codex plugin add pwsh-corrector@pwsh-corrector
 opencode plugin add github:Satleixn/pwsh-corrector
 ```
 
-### Antigravity CLI（实验性）
+### Antigravity CLI 和桌面端（实验性）
+
+两者都从 `~/.gemini/config/plugins/` 加载插件，安装一次即可：
 
 ```powershell
 agy plugin install https://github.com/Satleixn/pwsh-corrector
 ```
+
+- **CLI**：运行 `/hooks`，确认 hook 已加载。
+- **桌面端**：打开 **Plugins > Installed**。如果插件标着 **Needs review**，启用它并确认 hook 命令。
+- **只有桌面端、没有 CLI**：把本仓库克隆到 `~/.gemini/config/plugins/pwsh-corrector`。
 
 ## 让 agent 默认使用 pwsh
 
@@ -107,7 +113,7 @@ agy plugin install https://github.com/Satleixn/pwsh-corrector
 | Claude Code | 安装 `pwsh` 后自动使用。如果 PowerShell 工具未启用，设置 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` |
 | Codex CLI | `pwsh` 在 `PATH` 中就会使用。如果选错了版本，把 `C:\Program Files\PowerShell\7` 放到微软商店别名之前。环境变量 `CODEX_POWERSHELL_PATH` 只存在于源码中，官方文档没有说明 |
 | opencode | 在 `opencode.json` 中设置 `"shell": "pwsh"` |
-| Antigravity CLI | 没有设置项，安装 `pwsh` 后会优先使用 |
+| Antigravity | CLI 没有设置项，安装 `pwsh` 后会优先使用。官方文档没有说明桌面端使用哪个 PowerShell |
 | pi | 在 `~/.pi/agent/settings.json` 的 `defaultTools` 中加入 `"powershell"` |
 | DeepSeek Harness（`dsh`） | Windows 上默认使用 `pwsh` |
 
@@ -178,7 +184,7 @@ pwsh -File pwsh-corrector.ps1 off
 - 每条 PowerShell 命令会增加约 0.3 秒。
 - Codex 不会告诉 hook 它使用哪个 shell，所以在 Windows 上，Codex 的所有命令都按 PowerShell 检查。
 - 在 ChatGPT 桌面客户端中，agent 在 WSL 里运行时不检查命令。在云端运行的 ChatGPT 任务不支持插件 hook。
-- Antigravity CLI：不显示 warning。在 `agy -p` 模式下，命令被拦截可能会结束整个运行。它在沙箱中还可能退回 PowerShell 5.1，hook 无法察觉。
+- Antigravity：不显示 warning。在 `agy -p` 模式下，命令被拦截可能会结束整个运行。CLI 在沙箱中还可能退回 PowerShell 5.1，hook 无法察觉。独立的 Antigravity IDE 也读取同一个插件目录，但官方文档没有说明它会运行插件里的 hook。
 
 ## 在其他工具中使用
 

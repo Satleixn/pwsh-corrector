@@ -26,7 +26,7 @@ Without the hook, that commit fails, `git push` succeeds, and the whole command 
 | Claude Code | Supported |
 | Codex (CLI and ChatGPT desktop app) | Windows only. The hook command is tested; a full run inside Codex is not yet |
 | opencode V2 | Supported |
-| Antigravity CLI (`agy`) | **Experimental**: written from the documentation, not yet tested |
+| Antigravity (CLI `agy` and desktop app) | **Experimental**: written from the documentation, not yet tested |
 | Others | Call the [checker directly](#use-it-from-another-tool) |
 
 ## Requirements
@@ -94,11 +94,17 @@ Codex asks for this again after every update of the plugin.
 opencode plugin add github:Satleixn/pwsh-corrector
 ```
 
-### Antigravity CLI (experimental)
+### Antigravity CLI and desktop app (experimental)
+
+Both load plugins from `~/.gemini/config/plugins/`, so you install once for both:
 
 ```powershell
 agy plugin install https://github.com/Satleixn/pwsh-corrector
 ```
+
+- **CLI**: run `/hooks` to see that the hook is loaded.
+- **Desktop app**: open **Plugins > Installed**. If the plugin is marked **Needs review**, enable it and confirm the hook command.
+- **Desktop app without the CLI**: clone this repository into `~/.gemini/config/plugins/pwsh-corrector`.
 
 ## Make your agent use pwsh
 
@@ -107,7 +113,7 @@ agy plugin install https://github.com/Satleixn/pwsh-corrector
 | Claude Code | Uses `pwsh` when it is installed. If the PowerShell tool is off, set `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` |
 | Codex CLI | Uses `pwsh` when it is on `PATH`. If it picks the wrong one, put `C:\Program Files\PowerShell\7` before the Microsoft Store alias. The variable `CODEX_POWERSHELL_PATH` exists in the source code but is not documented |
 | opencode | Set `"shell": "pwsh"` in `opencode.json` |
-| Antigravity CLI | Has no setting; it prefers `pwsh` when it is installed |
+| Antigravity | The CLI has no setting; it prefers `pwsh` when it is installed. The documentation does not say which PowerShell the desktop app uses |
 | pi | Add `"powershell"` to `defaultTools` in `~/.pi/agent/settings.json` |
 | DeepSeek Harness (`dsh`) | Uses `pwsh` on Windows by default |
 
@@ -178,7 +184,7 @@ An **error** stops the command. A **warning** lets it run and adds a note for th
 - It adds about 0.3 seconds to each PowerShell command.
 - Codex does not tell hooks which shell it uses, so on Windows every Codex command is checked as PowerShell.
 - In the ChatGPT desktop app, commands are not checked when the agent runs in WSL. ChatGPT tasks that run in the cloud do not support plugin hooks.
-- Antigravity CLI: warnings are not shown. In print mode (`agy -p`) a blocked command may end the whole run. It can also fall back to PowerShell 5.1 in its sandbox, which the hook cannot see.
+- Antigravity: warnings are not shown. In print mode (`agy -p`) a blocked command may end the whole run. The CLI can also fall back to PowerShell 5.1 in its sandbox, which the hook cannot see. The separate Antigravity IDE reads the same plugin folder, but its documentation does not say that it runs plugin hooks.
 
 ## Use it from another tool
 
