@@ -153,6 +153,7 @@ Describe 'rules' {
         Test-PwshCommand "python '{`"a`":1}'" $TestDrive | Should -BeNullOrEmpty
     }
     It 'accepts a cd to a folder that exists, also through a variable' {
+        $OnWindows = $IsWindows  # on Linux the test folder is below /tmp
         $dir = Join-Path $TestDrive 'real dir'; [void](New-Item -ItemType Directory $dir)
         Test-PwshCommand "Set-Location '$dir'; Remove-Item build -Recurse" $TestDrive | Should -BeNullOrEmpty
         Test-PwshCommand "`$d = '$dir'; Set-Location -LiteralPath `$d; Remove-Item build -Recurse" $TestDrive | Should -BeNullOrEmpty
